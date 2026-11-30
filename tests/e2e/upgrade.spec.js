@@ -149,7 +149,20 @@ test.describe( 'The pre-3.0.0 upgrade', () => {
 		expect( stored.link.post_text ).toBeUndefined();
 		expect( stored.link.page_text ).toBeUndefined();
 		expect( stored.link.style ).toBeUndefined();
-		expect( stored.link.html ).toBe( defaultOptions().link.html );
+
+		// As nodes rather than as text: from WordPress 7.2 on, wp_kses() stores
+		// the attributes in alphabetical order.
+		expect(
+			await page.evaluate(
+				( [ left, right ] ) => {
+					const body = ( html ) =>
+						new DOMParser().parseFromString( html, 'text/html' ).body;
+
+					return body( left ).isEqualNode( body( right ) );
+				},
+				[ stored.link.html, defaultOptions().link.html ],
+			),
+		).toBe( true );
 
 		// Present is not alive: the synthesised template has to be what a reader
 		// is actually shown.
