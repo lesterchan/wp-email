@@ -181,7 +181,7 @@ class WP_Email_Options {
 			$inside[] = esc_html( $text );
 		}
 
-		return '<a href="%EMAIL_URL%" data-wp-email-popup="%EMAIL_POPUP%" title="' . esc_attr( $text ) . '" rel="nofollow">'
+		return '<a data-wp-email-popup="%EMAIL_POPUP%" href="%EMAIL_URL%" rel="nofollow" title="' . esc_attr( $text ) . '">'
 			. implode( ' ', $inside )
 			. '</a>';
 	}
@@ -195,6 +195,9 @@ class WP_Email_Options {
 	 * string, because the i18n tooling reads a literal %EMAIL_POST_TITLE% as an
 	 * unnumbered placeholder and phpcbf will happily renumber it, silently
 	 * rewriting the token every user is told to type.
+	 *
+	 * The markup is spelled the way wp_kses() writes it from WordPress 7.2 on, so
+	 * that saving a default untouched stores exactly the default.
 	 *
 	 * @return array
 	 */
@@ -217,8 +220,9 @@ class WP_Email_Options {
 				'%EMAIL_POST_TITLE%'
 			),
 			'body'        => sprintf(
+				// Replaced here rather than in the string, which would orphan its translations.
 				/* translators: 1: %EMAIL_FRIEND_NAME%, 2: %EMAIL_YOUR_NAME%, 3: %EMAIL_POST_TITLE%, 4: %EMAIL_YOUR_REMARKS%, 5: %EMAIL_POST_AUTHOR%, 6: %EMAIL_POST_DATE%, 7: %EMAIL_POST_CATEGORY%, 8: %EMAIL_POST_CONTENT%, 9: %EMAIL_BLOG_NAME%, 10: %EMAIL_BLOG_URL%, 11: %EMAIL_PERMALINK%. Every one is a template token the plugin substitutes later, not a value. */
-				__( '<p>Hi <strong>%1$s</strong>,<br />Your friend, <strong>%2$s</strong>, has recommended this article entitled \'<strong>%3$s</strong>\' to you.</p><p><strong>Here is his/her remark:</strong><br />%4$s</p><p><strong>%3$s</strong><br />Posted By %5$s On %6$s In %7$s</p>%8$s<p>Article taken from %9$s - <a href="%10$s">%10$s</a><br />URL to article: <a href="%11$s">%11$s</a></p>', 'wp-email' ),
+				str_replace( '<br />', '<br>', __( '<p>Hi <strong>%1$s</strong>,<br />Your friend, <strong>%2$s</strong>, has recommended this article entitled \'<strong>%3$s</strong>\' to you.</p><p><strong>Here is his/her remark:</strong><br />%4$s</p><p><strong>%3$s</strong><br />Posted By %5$s On %6$s In %7$s</p>%8$s<p>Article taken from %9$s - <a href="%10$s">%10$s</a><br />URL to article: <a href="%11$s">%11$s</a></p>', 'wp-email' ) ),
 				'%EMAIL_FRIEND_NAME%',
 				'%EMAIL_YOUR_NAME%',
 				'%EMAIL_POST_TITLE%',
@@ -252,13 +256,13 @@ class WP_Email_Options {
 				'%EMAIL_POST_TITLE%',
 				'%EMAIL_FRIEND_NAME%',
 				'%EMAIL_FRIEND_EMAIL%'
-			) . '</p><p>&laquo; <a href="%EMAIL_PERMALINK%">' . sprintf(
+			) . '</p><p>« <a href="%EMAIL_PERMALINK%">' . sprintf(
 				/* translators: %s: The %EMAIL_POST_TITLE% template token. */
 				__( 'Back to %s', 'wp-email' ),
 				'%EMAIL_POST_TITLE%'
 			) . '</a></p>',
 			'sentfailed'  => '<p>' . __( 'An error has occurred when trying to send this email.', 'wp-email' ) . '</p>',
-			'error'       => '<p>' . __( 'An error has occurred:', 'wp-email' ) . ' <br /><strong>&raquo;</strong> %EMAIL_ERROR_MSG%</p>',
+			'error'       => '<p>' . __( 'An error has occurred:', 'wp-email' ) . ' <br><strong>»</strong> %EMAIL_ERROR_MSG%</p>',
 		);
 	}
 

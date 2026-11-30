@@ -550,9 +550,6 @@ class WP_Email_Options_Test extends WP_Email_TestCase {
 	 * @return void
 	 */
 	public function test_update_creates_the_row_when_the_value_equals_the_registered_default() {
-		// Compared byte for byte, and WordPress 7.2's wp_kses() re-serialises.
-		add_filter( 'wp_kses_force_legacy_parser', '__return_true', 11 );
-
 		delete_option( WP_Email_Options::OPTION );
 		WP_Email_Options::flush();
 
@@ -586,9 +583,6 @@ class WP_Email_Options_Test extends WP_Email_TestCase {
 	 * @return void
 	 */
 	public function test_the_shipped_defaults_survive_sanitisation_unchanged() {
-		// Compared byte for byte, and WordPress 7.2's wp_kses() re-serialises.
-		add_filter( 'wp_kses_force_legacy_parser', '__return_true', 11 );
-
 		$settings = new WP_Email_Settings();
 		$settings->register();
 
@@ -599,29 +593,5 @@ class WP_Email_Options_Test extends WP_Email_TestCase {
 			sanitize_option( WP_Email_Options::OPTION, $defaults ),
 			'The registered sanitize callback leaves the defaults alone.'
 		);
-	}
-
-	/**
-	 * Whichever parser wp_kses() uses, the defaults come out saying the same.
-	 *
-	 * @return void
-	 */
-	public function test_the_shipped_defaults_keep_their_markup_through_sanitisation() {
-		$defaults  = WP_Email_Options::defaults();
-		$sanitised = WP_Email_Options::sanitize( $defaults );
-
-		$this->assertSame(
-			$this->html_tokens( $defaults['link']['html'] ),
-			$this->html_tokens( $sanitised['link']['html'] ),
-			'The link template loses no tag, attribute or token.'
-		);
-
-		foreach ( $defaults['templates'] as $name => $template ) {
-			$this->assertSame(
-				$this->html_tokens( $template ),
-				$this->html_tokens( $sanitised['templates'][ $name ] ),
-				'The ' . $name . ' template loses no tag, attribute or token.'
-			);
-		}
 	}
 }

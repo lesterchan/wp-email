@@ -101,7 +101,7 @@ class WP_Email_Link_Test extends WP_Email_TestCase {
 
 		$link = WP_Email_Link::render();
 
-		$this->assertSame( 1, substr_count( $link, '<a href=' ), 'The default template draws one link, not one per token.' );
+		$this->assertSame( 1, substr_count( $link, '<a ' ), 'The default template draws one link, not one per token.' );
 		$this->assertStringContainsString( 'wp-email-icon', $link, 'Carrying the icon.' );
 		$this->assertStringContainsString( 'Email This Post', $link, 'The text.' );
 		$this->assertStringContainsString( 'rel="nofollow"', $link, 'A nofollow, because there is nothing here to crawl.' );

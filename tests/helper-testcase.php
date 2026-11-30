@@ -154,33 +154,4 @@ abstract class WP_Email_TestCase extends WP_UnitTestCase {
 	protected function local_timestamp() {
 		return time() + (int) ( (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS );
 	}
-
-	/**
-	 * What a fragment of HTML says, whichever way it is spelled.
-	 *
-	 * From WordPress 7.2 on, wp_kses() re-serialises what it keeps: attributes in
-	 * alphabetical order, `<br>` for `<br />`, entities decoded.
-	 *
-	 * @param string $html HTML.
-	 *
-	 * @return array
-	 */
-	protected function html_tokens( $html ) {
-		$processor = new WP_HTML_Tag_Processor( $html );
-		$tokens    = array();
-
-		while ( $processor->next_token() ) {
-			$attributes = array();
-
-			foreach ( (array) $processor->get_attribute_names_with_prefix( '' ) as $name ) {
-				$attributes[ $name ] = $processor->get_attribute( $name );
-			}
-
-			ksort( $attributes );
-
-			$tokens[] = array( $processor->get_token_name(), $processor->is_tag_closer(), $attributes, $processor->get_modifiable_text() );
-		}
-
-		return $tokens;
-	}
 }

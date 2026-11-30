@@ -417,7 +417,7 @@ class WP_Email_Upgrade_Link_Test extends WP_Email_TestCase {
 
 		WP_Email::get_instance()->activate();
 
-		$this->assertSame( $this->html_tokens( WP_Email_Options::default_link_html() ), $this->html_tokens( $this->migrated_html() ), 'A fresh install is left on the shipped template rather than migrated onto a copy of it.' );
+		$this->assertSame( WP_Email_Options::default_link_html(), $this->migrated_html(), 'A fresh install is left on the shipped template rather than migrated onto a copy of it.' );
 	}
 
 

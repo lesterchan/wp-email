@@ -98,7 +98,7 @@ class WP_Email_Boot_Test extends WP_Email_TestCase {
 		$this->go_to( get_permalink( $this->post_id ) );
 		the_post();
 
-		$this->assertStringContainsString( '<a href=', do_shortcode( '[email_link]' ), 'The shortcode renders a link.' );
+		$this->assertStringContainsString( '<a ', do_shortcode( '[email_link]' ), 'The shortcode renders a link.' );
 	}
 
 	public function test_the_link_shortcode_explains_itself_in_a_feed() {
@@ -107,7 +107,7 @@ class WP_Email_Boot_Test extends WP_Email_TestCase {
 		$out = WP_Email::get_instance()->link_shortcode();
 
 		// A feed reader cannot run the form, so a bare link would be a dead end.
-		$this->assertStringNotContainsString( '<a href=', $out, 'In a feed there is no link to render.' );
+		$this->assertStringNotContainsString( '<a ', $out, 'In a feed there is no link to render.' );
 		$this->assertStringContainsString( 'visit this post', $out, 'It says where to go instead.' );
 	}
 

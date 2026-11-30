@@ -257,7 +257,7 @@ class WP_Email_Template_Tags_Test extends WP_Email_TestCase {
 
 		// Before 3.0.0 both were left swapped for no-op callbacks, so any
 		// [email_link] later in the request silently rendered nothing.
-		$this->assertStringContainsString( '<a href=', do_shortcode( '[email_link]' ), 'The link shortcode works again after the content was built.' );
+		$this->assertStringContainsString( '<a ', do_shortcode( '[email_link]' ), 'The link shortcode works again after the content was built.' );
 		$this->assertSame( 'keep me', do_shortcode( '[donotemail]keep me[/donotemail]' ), 'And so does the exclusion shortcode.' );
 	}
 

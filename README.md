@@ -94,7 +94,7 @@ Through `wp_mail()`, so it uses whatever WordPress itself is configured to use. 
 Edit the **E-Mail Link Template** under `WP-Admin -> E-Mail -> Settings`. It is the whole of the link's markup, and it ships as:
 
 ```
-<a href="%EMAIL_URL%" data-wp-email-popup="%EMAIL_POPUP%" title="Email This %POST_TYPE%" rel="nofollow">%EMAIL_ICON% Email This %POST_TYPE%</a>
+<a data-wp-email-popup="%EMAIL_POPUP%" href="%EMAIL_URL%" rel="nofollow" title="Email This %POST_TYPE%">%EMAIL_ICON% Email This %POST_TYPE%</a>
 ```
 
 Four variables are available:

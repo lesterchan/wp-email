@@ -261,7 +261,7 @@ class WP_Email_Deprecated_Test extends WP_Email_TestCase {
 		email_link();
 		$printed = ob_get_clean();
 
-		$this->assertStringContainsString( '<a href=', $printed, 'The echoing shim prints the link.' );
+		$this->assertStringContainsString( '<a ', $printed, 'The echoing shim prints the link.' );
 
 		ob_start();
 		get_emails();

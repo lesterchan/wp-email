@@ -303,7 +303,7 @@ class WP_Email_Template_Test extends WP_Email_TestCase {
 		WP_Email_Template::raw_content();
 
 		$this->assertSame( 'kept', do_shortcode( '[donotemail]kept[/donotemail]' ), 'The exclusion shortcode works again afterwards.' );
-		$this->assertStringContainsString( '<a href=', do_shortcode( '[email_link]' ), 'And so does the link shortcode.' );
+		$this->assertStringContainsString( '<a ', do_shortcode( '[email_link]' ), 'And so does the link shortcode.' );
 	}
 
 	public function test_raw_content_does_not_disturb_other_shortcodes() {

@@ -9,7 +9,7 @@ const DEFAULT_TEMPLATE = "E-Mail '%EMAIL_POST_TITLE%' To A Friend";
 // The link template is markup, so every character esc_attr() touches is in it.
 // A fixture carrying it verbatim would end the attribute at its first quote.
 const DEFAULT_LINK_TEMPLATE =
-	'<a href="%EMAIL_URL%" data-wp-email-popup="%EMAIL_POPUP%" title="Email This %POST_TYPE%" rel="nofollow">%EMAIL_ICON% Email This %POST_TYPE%</a>';
+	'<a data-wp-email-popup="%EMAIL_POPUP%" href="%EMAIL_URL%" rel="nofollow" title="Email This %POST_TYPE%">%EMAIL_ICON% Email This %POST_TYPE%</a>';
 
 /**
  * Escape a value into an attribute the way PHP's esc_attr() does.
