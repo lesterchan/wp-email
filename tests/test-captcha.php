@@ -310,6 +310,28 @@ class WP_Email_Captcha_Test extends WP_Email_TestCase {
 		$this->assertTrue( WP_Email_Captcha::verify( $token, $answer ), 'A challenge inside its lifetime still verifies.' );
 	}
 
+	/**
+	 * The tag said 55x15 while the image was 150x44, so browsers shrank it
+	 * until nobody could read it.
+	 */
+	public function test_the_form_shows_the_image_at_the_size_it_is_drawn() {
+		if ( ! WP_Email_Captcha::is_available() ) {
+			$this->markTestSkipped( 'No GD library on this PHP build.' );
+		}
+
+		$draw  = new ReflectionMethod( WP_Email_Captcha::class, 'draw' );
+		$image = $draw->invoke( null, 'ABCDE' );
+
+		$this->go_to( get_permalink( self::factory()->post->create() ) );
+		the_post();
+
+		$this->assertStringContainsString(
+			sprintf( 'width="%d" height="%d"', imagesx( $image ), imagesy( $image ) ),
+			WP_Email_Form::render( '', false ),
+			'The tag carries the dimensions the image is drawn at, or the browser rescales it.'
+		);
+	}
+
 	public function test_a_challenge_has_a_bounded_lifetime() {
 		$this->assertLessThanOrEqual( 900, WP_Email_Captcha::TTL, 'The captcha lifetime is short enough to be worth having.' );
 		$this->assertGreaterThan( 0, WP_Email_Captcha::TTL, 'The captcha lifetime is positive, or every challenge expires on issue.' );

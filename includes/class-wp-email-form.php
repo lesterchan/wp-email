@@ -562,7 +562,7 @@ class WP_Email_Form {
 
 			$output .= '<p>' . "\n";
 			$output .= '<label for="imageverify">' . esc_html__( 'Image Verification: *', 'wp-email' ) . '</label><br />' . "\n";
-			$output .= '<img src="' . esc_url( WP_Email_Captcha::image_url( $token ) ) . '" width="55" height="15" alt="' . esc_attr__( 'E-Mail Image Verification', 'wp-email' ) . '" />';
+			$output .= '<img src="' . esc_url( WP_Email_Captcha::image_url( $token ) ) . '" width="' . WP_Email_Captcha::WIDTH . '" height="' . WP_Email_Captcha::HEIGHT . '" alt="' . esc_attr__( 'E-Mail Image Verification', 'wp-email' ) . '" />';
 			$output .= '<input type="hidden" id="imageverify_token" name="imageverify_token" value="' . esc_attr( $token ) . '" />';
 			$output .= '<input type="text" size="5" maxlength="5" id="imageverify" name="imageverify" class="TextField" autocomplete="off" />' . "\n";
 			$output .= '</p>' . "\n";

@@ -67,6 +67,27 @@ class WP_Email_Captcha {
 	const LENGTH = 5;
 
 	/**
+	 * Width of the image, and of the <img> that shows it, in pixels.
+	 *
+	 * @since 3.0.1
+	 */
+	const WIDTH = 220;
+
+	/**
+	 * Height of the image, and of the <img> that shows it, in pixels.
+	 *
+	 * @since 3.0.1
+	 */
+	const HEIGHT = 72;
+
+	/**
+	 * How many times GD's largest built-in font, 9x15, is enlarged.
+	 *
+	 * @since 3.0.1
+	 */
+	const SCALE = 3;
+
+	/**
 	 * Whether image verification can run at all.
 	 *
 	 * @return bool
@@ -283,22 +304,8 @@ class WP_Email_Captcha {
 	/**
 	 * Draw the challenge.
 	 *
-	 * The 3.0.0 image was 55x15, pure black on pure white, one imagestring()
-	 * call: the built-in GD font at a fixed pitch from a fixed origin, no noise,
-	 * no distortion, no rotation, and an alphabet of thirty-two glyphs. Thirty-two
-	 * reference bitmaps and a per-cell crop read it perfectly, which made the
-	 * only anti-automation control on a form that sends mail worth nothing
-	 * against anything but a person.
-	 *
-	 * GD's bitmap fonts cannot be rotated in place, so each character is drawn
-	 * into its own small canvas, turned, and copied down at an offset of its
-	 * own. That is what breaks the fixed grid a template matcher needs: there is
-	 * no longer a cell to crop. The speckle and the two lines are secondary --
-	 * they cost an attacker a denoising pass, where the jitter and rotation cost
-	 * them the segmentation step entirely.
-	 *
-	 * Still not a hard captcha, and it is not trying to be. It is trying not to
-	 * be free.
+	 * Each character is drawn, enlarged, rotated and placed on its own, so there
+	 * is no fixed grid for a template matcher to crop.
 	 *
 	 * @since 3.0.0
 	 *
@@ -307,8 +314,8 @@ class WP_Email_Captcha {
 	 * @return resource|GdImage
 	 */
 	protected static function draw( $code ) {
-		$width  = 150;
-		$height = 44;
+		$width  = self::WIDTH;
+		$height = self::HEIGHT;
 
 		$image = imagecreatetruecolor( $width, $height );
 
@@ -317,7 +324,7 @@ class WP_Email_Captcha {
 
 		// Speckle first, so the glyphs sit on top of it and a "delete every
 		// isolated pixel" pass cannot also lift parts of the answer.
-		for ( $i = 0; $i < 320; $i++ ) {
+		for ( $i = 0; $i < 770; $i++ ) {
 			$speckle = imagecolorallocate( $image, wp_rand( 140, 215 ), wp_rand( 140, 215 ), wp_rand( 140, 215 ) );
 			imagesetpixel( $image, wp_rand( 0, $width - 1 ), wp_rand( 0, $height - 1 ), $speckle );
 		}
@@ -326,33 +333,42 @@ class WP_Email_Captcha {
 		$step   = (int) floor( ( $width - 20 ) / max( 1, $length ) );
 
 		for ( $i = 0; $i < $length; $i++ ) {
-			// One character on its own transparent canvas, so imagerotate() has
-			// something to turn. 5 is the largest built-in font.
-			$glyph = imagecreatetruecolor( 14, 22 );
-			$clear = imagecolorallocate( $glyph, 255, 255, 255 );
-			imagefilledrectangle( $glyph, 0, 0, 14, 22, $clear );
-			imagecolortransparent( $glyph, $clear );
+			// The built-in fonts can be neither scaled nor rotated in place, so
+			// each character gets a transparent canvas of its own.
+			$small = imagecreatetruecolor( 11, 17 );
+			$clear = imagecolorallocate( $small, 255, 255, 255 );
+			imagefilledrectangle( $small, 0, 0, 11, 17, $clear );
 
-			$ink = imagecolorallocate( $glyph, wp_rand( 0, 90 ), wp_rand( 0, 90 ), wp_rand( 0, 90 ) );
-			imagestring( $glyph, 5, 2, 1, $code[ $i ], $ink );
+			$ink = imagecolorallocate( $small, wp_rand( 0, 90 ), wp_rand( 0, 90 ), wp_rand( 0, 90 ) );
+			imagestring( $small, 5, 1, 1, $code[ $i ], $ink );
+
+			$glyph = imagecreatetruecolor( 11 * self::SCALE, 17 * self::SCALE );
+			imagecopyresized( $glyph, $small, 0, 0, 0, 0, 11 * self::SCALE, 17 * self::SCALE, 11, 17 );
+			imagecolortransparent( $glyph, $clear );
 
 			$rotated = imagerotate( $glyph, wp_rand( -28, 28 ), $clear );
 			imagecolortransparent( $rotated, $clear );
 
+			$across = imagesx( $rotated );
+			$down   = imagesy( $rotated );
+
+			// Centred on its cell, because the canvas grows with the angle.
 			imagecopy(
 				$image,
 				$rotated,
-				10 + ( $i * $step ) + wp_rand( -3, 3 ),
-				wp_rand( 2, $height - 30 ),
+				10 + (int) ( ( $i + 0.5 ) * $step - $across / 2 ) + wp_rand( -3, 3 ),
+				wp_rand( 0, max( 0, $height - $down ) ),
 				0,
 				0,
-				imagesx( $rotated ),
-				imagesy( $rotated )
+				$across,
+				$down
 			);
 		}
 
 		// Drawn last and in the same ink range as the glyphs, so they cannot be
-		// separated out by colour.
+		// separated out by colour. Thickened with the glyphs.
+		imagesetthickness( $image, 2 );
+
 		for ( $i = 0; $i < 2; $i++ ) {
 			$line = imagecolorallocate( $image, wp_rand( 0, 90 ), wp_rand( 0, 90 ), wp_rand( 0, 90 ) );
 			imageline( $image, 0, wp_rand( 0, $height ), $width, wp_rand( 0, $height ), $line );

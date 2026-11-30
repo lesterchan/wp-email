@@ -316,6 +316,21 @@ test.describe( 'Emailing a post to a friend', () => {
 		expect( image.status() ).toBe( 200 );
 		expect( image.headers()[ 'content-type' ] ).toContain( 'image/jpeg' );
 
+		// Shown at the size it is drawn at: a tag with smaller dimensions shrinks
+		// the text until it cannot be read.
+		const size = await visitor
+			.locator( 'img[src*="wp_email_captcha"]' )
+			.evaluate( async ( img ) => {
+				await img.decode();
+
+				return {
+					attributes: [ img.width, img.height ],
+					natural: [ img.naturalWidth, img.naturalHeight ],
+				};
+			} );
+
+		expect( size.attributes ).toEqual( size.natural );
+
 		const unissued = await visitor.request.get(
 			`/wp-admin/admin-ajax.php?action=wp_email_captcha&token=${ 'a'.repeat( 32 ) }`,
 		);
