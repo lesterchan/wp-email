@@ -3,8 +3,8 @@ Contributors: GamerZ
 Donate link: https://lesterchan.net/site/donation/  
 Tags: email, e-mail, wp-email, mail, recommend  
 Requires at least: 6.8  
-Tested up to: 7.1  
-Stable tag: 3.0.0  
+Tested up to: 7.2  
+Stable tag: 3.0.1  
 Requires PHP: 8.2  
 License: GPLv2 or later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -205,6 +205,9 @@ Two option rows — `wp_email_options` for the settings and `wp_email_version` f
 5. The form behind the link, with its image verification
 
 ## Changelog
+### 3.0.1
+* FIXED: The verification image was shown at 55x15 whatever size it was drawn at, which made it too small to read. It is larger now, and shown at its full size
+
 ### 3.0.0
 * FIXED: Uninstalling left one flood record behind per address that had sent recently. They expire on their own, but until they did the site was still counting down a cooldown for a plugin that was no longer installed
 * FIXED: Every render of the form minted a ten-minute verification challenge, and rendering it is free and needs no account — so a request loop grew `wp_options` by two rows a time with nothing to stop it. A visitor may now hold ten live challenges at once, which is far more than anyone with several tabs open needs and far fewer than a loop wants. Collapsing to one challenge per visitor would have bounded it too, and would have brought back the bug 3.0.0 fixed, where opening a second form invalidated the first

@@ -3,7 +3,7 @@
  * Plugin Name: WP-EMail
  * Plugin URI: https://lesterchan.net/portfolio/programming/php/
  * Description: Allows people to recommend/send your WordPress blog's post/page to a friend.
- * Version: 3.0.0
+ * Version: 3.0.1
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * Author: Lester 'GaMerZ' Chan
@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * WP-EMail version. The last-run value is kept in the wp_email_version row.
  */
-define( 'WP_EMAIL_VERSION', '3.0.0' );
+define( 'WP_EMAIL_VERSION', '3.0.1' );
 
 /**
  * Schema counter. Bumped only when the stored rows or the table need reshaping.

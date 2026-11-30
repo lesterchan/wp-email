@@ -32,7 +32,7 @@ class WP_Email_Metadata_Test extends Plugin_Metadata_TestCase {
 	 * @return string
 	 */
 	protected function expected_version() {
-		return '3.0.0';
+		return '3.0.1';
 	}
 
 	/**
