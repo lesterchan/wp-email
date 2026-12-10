@@ -4,7 +4,7 @@ Donate link: https://lesterchan.net/site/donation/
 Tags: email, e-mail, wp-email, mail, recommend  
 Requires at least: 6.8  
 Tested up to: 7.2  
-Stable tag: 3.0.1  
+Stable tag: 3.0.2  
 Requires PHP: 8.2  
 License: GPLv2 or later  
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -205,6 +205,9 @@ Two option rows — `wp_email_options` for the settings and `wp_email_version` f
 5. The form behind the link, with its image verification
 
 ## Changelog
+### 3.0.2
+* FIXED: A post's `wp-email-title` custom field reached the e-mail page title, the sent confirmation and the e-mail itself unfiltered. WordPress filters markup out of a post's title when it is saved but never out of its custom fields, so an Author could store a script there that ran for anyone who opened the e-mail page. The field is now held to the markup WordPress allows in a title, including values saved before this release
+
 ### 3.0.1
 * FIXED: The verification image was shown at 55x15 whatever size it was drawn at, which made it too small to read. It is larger now, and shown at its full size
 
