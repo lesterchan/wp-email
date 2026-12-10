@@ -495,6 +495,23 @@ class WP_Email_Form_Test extends WP_Email_Ajax_TestCase {
 	}
 
 
+	public function test_sent_confirmation_does_not_print_script_from_the_title_override() {
+		update_post_meta( $this->post_id, 'wp-email-title', '<img src=x onerror="alert(1)">Override' );
+
+		$response = $this->submit(
+			array(
+				'yourname'    => 'Sender Name',
+				'youremail'   => 'sender@example.com',
+				'friendname'  => 'Friend',
+				'friendemail' => 'one@example.com',
+			)
+		);
+
+		$this->assertStringContainsString( 'OK: Override', $response, 'The confirmation uses the override.' );
+		$this->assertStringNotContainsString( 'onerror', $response, 'Without the markup an author stored in post meta.' );
+		$this->assertStringNotContainsString( 'onerror', $this->mail['subject'], 'Nor does it reach the e-mail.' );
+	}
+
 	public function test_a_successful_send() {
 		$response = $this->submit(
 			array(

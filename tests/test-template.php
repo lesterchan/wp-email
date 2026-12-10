@@ -156,6 +156,37 @@ class WP_Email_Template_Test extends WP_Email_TestCase {
 		$this->assertSame( 'Override Title', WP_Email_Template::title(), 'Unless the meta overrides it, which is what the override is for.' );
 	}
 
+	public function test_title_override_cannot_carry_script() {
+		update_post_meta( $this->post_id, 'wp-email-title', '<img src=x onerror="alert(1)"><script>alert(2)</script><strong>Bold</strong> Title' );
+
+		$this->loop();
+
+		$title = WP_Email_Template::title();
+
+		$this->assertStringNotContainsString( '<img', $title, 'Post meta skips KSES on save, so the override is filtered where it is read.' );
+		$this->assertStringNotContainsString( '<script', $title, 'No script element survives.' );
+		$this->assertStringContainsString( '<strong>Bold</strong> Title', $title, 'The inline markup core allows in a title is kept.' );
+	}
+
+	public function test_page_title_does_not_print_script_from_the_override() {
+		update_post_meta( $this->post_id, 'wp-email-title', '<img src=x onerror="alert(1)">Override' );
+
+		$this->loop();
+
+		$title = WP_Email::filter_title( 'Harness Post' );
+
+		$this->assertStringNotContainsString( 'onerror', $title, 'The /email/ page title is where the report showed the payload running.' );
+		$this->assertStringContainsString( 'Override', $title, 'The override text itself still shows.' );
+	}
+
+	public function test_title_falls_back_when_the_override_is_only_markup() {
+		update_post_meta( $this->post_id, 'wp-email-title', '<script></script>' );
+
+		$this->loop();
+
+		$this->assertSame( 'Harness Post', WP_Email_Template::title(), 'An override that filters to nothing falls back to the post title rather than printing a blank one.' );
+	}
+
 	public function test_title_marks_a_protected_post() {
 		$protected = self::factory()->post->create(
 			array(

@@ -88,9 +88,12 @@ class WP_Email_Template {
 			return '';
 		}
 
-		$post_title = get_post_meta( $post->ID, 'wp-email-title', true );
+		// Core runs post_title through KSES on save but never post meta, so any
+		// author could store script here; give it the same tag set core allows
+		// in a title. Filtered on read so values already stored are covered.
+		$post_title = wp_kses_data( (string) get_post_meta( $post->ID, 'wp-email-title', true ) );
 
-		if ( empty( $post_title ) ) {
+		if ( '' === trim( $post_title ) ) {
 			$post_title = $post->post_title;
 		}
 
