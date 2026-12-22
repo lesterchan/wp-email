@@ -152,8 +152,7 @@ the main file computes with a function call, which PHPStan will not call to
 find out; never a literal it already defines, because that is a second copy of
 the version string.
 
-This is a large suite (330-odd PHPUnit tests), and every assertion in it carries
-a failure message. Keep it that way.
+This is a large suite, and every assertion in it carries a failure message. Keep it that way.
 
 **`helper-ajax-testcase.php` exists because AJAX tests must go through
 `_handleAjax()`**, not the handler directly. Catch `WPDieException`, the parent —
@@ -164,9 +163,3 @@ true.
 class**, because the PHP floor is 8.2 *and* `phpunit.xml.dist` sets
 `convertDeprecationsToExceptions` (commit `2426531`). A dynamic property is a
 fatal-shaped failure here, not a notice.
-
-## Pending
-
-Nothing outstanding. The link-settings collapse landed in commit `bb95952` and
-the proxy-header label and description were brought into line in `190f659` —
-check those before redoing either.
