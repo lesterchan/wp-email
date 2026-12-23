@@ -353,6 +353,11 @@ class WP_Email_Template_Test extends WP_Email_TestCase {
 		$this->assertSame( 'one two three ...', WP_Email_Template::words( 'one two three four five', 3 ), 'A text past the word limit is cut and given an ellipsis.' );
 	}
 
+	public function test_words_counts_words_across_whitespace_without_flattening_lines() {
+		$this->assertSame( "One\ntwo ...", WP_Email_Template::words( "One\ntwo\tthree four", 2 ) );
+		$this->assertSame( 'One   two ...', WP_Email_Template::words( 'One   two three', 2 ) );
+	}
+
 	public function test_words_handles_a_length_beyond_the_text() {
 		$this->assertSame( 'one two ...', WP_Email_Template::words( 'one two', 10 ), 'And one within it is returned whole.' );
 	}
