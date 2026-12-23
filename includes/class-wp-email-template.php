@@ -210,9 +210,25 @@ class WP_Email_Template {
 	 * @return string
 	 */
 	public static function words( $text, $length = 0 ) {
-		$words = explode( ' ', (string) $text );
+		$text   = (string) $text;
+		$length = (int) $length;
 
-		return implode( ' ', array_slice( $words, 0, (int) $length ) ) . ' ...';
+		// Keep the original spacing inside the snippet, including paragraph breaks.
+		$limit = $length > 0 && $length < PHP_INT_MAX ? $length + 1 : -1;
+		$words = preg_split( '/\s+/', $text, $limit, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_OFFSET_CAPTURE );
+		if ( false === $words ) {
+			return ' ...';
+		}
+
+		$last = $length < 0 ? count( $words ) + $length : min( $length, count( $words ) );
+
+		if ( $last <= 0 ) {
+			return ' ...';
+		}
+
+		list( $word, $offset ) = $words[ $last - 1 ];
+
+		return substr( $text, 0, $offset + strlen( $word ) ) . ' ...';
 	}
 
 	/**
