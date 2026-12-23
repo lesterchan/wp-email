@@ -125,7 +125,10 @@ class WP_Email_Template {
 	 * @return string
 	 */
 	public static function content() {
-		return self::maybe_snippet( self::raw_content() );
+		$content = self::raw_content();
+		$snippet = (int) WP_Email_Options::get( 'sending', 'snippet' );
+
+		return $snippet > 0 ? self::html_words( $content, $snippet ) : $content;
 	}
 
 	/**
@@ -136,17 +139,7 @@ class WP_Email_Template {
 	public static function content_alt() {
 		remove_filter( 'the_content', 'wptexturize' );
 
-		return self::maybe_snippet( wp_strip_all_tags( self::raw_content() ) );
-	}
-
-	/**
-	 * Cut the content down to the configured word count, if one is set.
-	 *
-	 * @param string $content Content to trim.
-	 *
-	 * @return string
-	 */
-	private static function maybe_snippet( $content ) {
+		$content = wp_strip_all_tags( self::raw_content() );
 		$snippet = (int) WP_Email_Options::get( 'sending', 'snippet' );
 
 		return $snippet > 0 ? self::words( $content, $snippet ) : $content;
@@ -215,7 +208,8 @@ class WP_Email_Template {
 
 		// Keep the original spacing inside the snippet, including paragraph breaks.
 		$limit = $length > 0 && $length < PHP_INT_MAX ? $length + 1 : -1;
-		$words = preg_split( '/\s+/', $text, $limit, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_OFFSET_CAPTURE );
+		// Not \s or \v: both can match a byte inside a UTF-8 character.
+		$words = preg_split( '/[ \t\r\n\f\x0B]+/', $text, $limit, PREG_SPLIT_NO_EMPTY | PREG_SPLIT_OFFSET_CAPTURE );
 		if ( false === $words ) {
 			return ' ...';
 		}
@@ -229,6 +223,34 @@ class WP_Email_Template {
 		list( $word, $offset ) = $words[ $last - 1 ];
 
 		return substr( $text, 0, $offset + strlen( $word ) ) . ' ...';
+	}
+
+	/**
+	 * Trim HTML to a number of visible words, never cutting inside a tag.
+	 *
+	 * @param string $html   HTML to trim.
+	 * @param int    $length Word count, at least 1.
+	 *
+	 * @return string
+	 */
+	private static function html_words( $html, $length ) {
+		$html  = (string) $html;
+		$tag   = '<!--.*?(?:-->|\z)|<\/?[a-z][^>]*>';
+		$space = ' \t\r\n\f\x0B';
+
+		// Tags standing alone are skipped; tags touching a word belong to it.
+		$pattern = "/(?:{$tag})++(?=[{$space}]|\\z)(*SKIP)(*FAIL)"
+			. "|(?:{$tag})*+[^{$space}](?:{$tag}|[^{$space}<]++|<)*+/is";
+
+		$count = preg_match_all( $pattern, $html, $matches, PREG_OFFSET_CAPTURE );
+
+		if ( ! $count || $count <= $length ) {
+			return $html . ' ...';
+		}
+
+		list( $word, $offset ) = $matches[0][ $length - 1 ];
+
+		return substr( $html, 0, $offset + strlen( $word ) ) . ' ...';
 	}
 
 	/**

@@ -354,8 +354,73 @@ class WP_Email_Template_Test extends WP_Email_TestCase {
 	}
 
 	public function test_words_counts_words_across_whitespace_without_flattening_lines() {
-		$this->assertSame( "One\ntwo ...", WP_Email_Template::words( "One\ntwo\tthree four", 2 ) );
-		$this->assertSame( 'One   two ...', WP_Email_Template::words( 'One   two three', 2 ) );
+		$this->assertSame( "One\ntwo ...", WP_Email_Template::words( "One\ntwo\tthree four", 2 ), 'A line break and a tab each separate words, and the line break is kept.' );
+		$this->assertSame( 'One   two ...', WP_Email_Template::words( 'One   two three', 2 ), 'Repeated spaces are one separator, and are kept.' );
+	}
+
+	public function test_words_never_cuts_inside_a_character() {
+		// These hold the bytes 0xA0 and 0x85, which PCRE can take for whitespace.
+		$this->assertSame( 'voilà ...', WP_Email_Template::words( 'voilà café noir', 1 ), 'An accented letter is not split.' );
+		$this->assertSame( '充電 ...', WP_Email_Template::words( '充電 器 x', 1 ), 'Nor is a Chinese character.' );
+	}
+
+	/**
+	 * The HTML body cut to a limit.
+	 *
+	 * @param string $html  What the_content returns.
+	 * @param int    $limit Word limit.
+	 *
+	 * @return string
+	 */
+	private function html_snippet( $html, $limit ) {
+		$options                       = WP_Email_Options::all();
+		$options['sending']['snippet'] = $limit;
+		WP_Email_Options::update( $options );
+
+		$this->loop();
+
+		$filter = static fn() => $html;
+
+		add_filter( 'the_content', $filter, PHP_INT_MAX );
+
+		$content = WP_Email_Template::content();
+
+		remove_filter( 'the_content', $filter, PHP_INT_MAX );
+
+		return $content;
+	}
+
+	/**
+	 * HTML, a word limit, and the snippet expected of them.
+	 *
+	 * @return array<string, array{string, int, string}>
+	 */
+	public static function data_html_snippets() {
+		$list = "<ul>\n<li>One</li>\n<li>Two</li>\n</ul>\n";
+
+		return array(
+			'a tag on its own line'     => array( $list, 1, "<ul>\n<li>One</li> ..." ),
+			'content within the limit'  => array( $list, 2, $list . ' ...' ),
+			'a tag with attributes'     => array( '<p class="a b">One <a href="#" title="c d">two</a> three</p>', 2, '<p class="a b">One <a href="#" title="c d">two</a> ...' ),
+			'a comment'                 => array( "<!-- a > b -->\n<p>One two</p>", 1, "<!-- a > b -->\n<p>One ..." ),
+			'a less-than sign in prose' => array( '<p>if 1 < 2 then stop</p>', 3, '<p>if 1 < ...' ),
+			'multibyte text'            => array( '<p>voilà 充電 noir</p>', 2, '<p>voilà 充電 ...' ),
+		);
+	}
+
+	/**
+	 * Only visible words count towards the limit.
+	 *
+	 * @dataProvider data_html_snippets
+	 *
+	 * @param string $html     What the_content returns.
+	 * @param int    $limit    Word limit.
+	 * @param string $expected The snippet.
+	 *
+	 * @return void
+	 */
+	public function test_html_snippets_count_visible_words( $html, $limit, $expected ) {
+		$this->assertSame( $expected, $this->html_snippet( $html, $limit ), 'Tags are kept whole and not counted as words.' );
 	}
 
 	public function test_words_handles_a_length_beyond_the_text() {
